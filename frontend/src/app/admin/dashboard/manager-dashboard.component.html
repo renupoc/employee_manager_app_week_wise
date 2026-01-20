@@ -1,0 +1,175 @@
+<div class="admin-container">
+
+  <!-- HEADER -->
+  <div class="admin-header">
+    <h2>Manager Dashboard</h2>
+
+    <div class="filters">
+      <select [(ngModel)]="selectedDepartment">
+        <option value="">All Departments</option>
+        <option *ngFor="let d of departments" [value]="d">{{ d }}</option>
+      </select>
+
+      <select [(ngModel)]="selectedMonth">
+        <option value="">All Months</option>
+        <option *ngFor="let m of months" [value]="m.value">
+          {{ m.label }}
+        </option>
+      </select>
+
+      <select [(ngModel)]="selectedYear">
+        <option value="">All Years</option>
+        <option *ngFor="let y of years" [value]="y">{{ y }}</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <table class="admin-table">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Month</th>
+        <th>Year</th>
+        <th>Department</th>
+        <th>Working Days</th>
+        <th>Availability %</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+
+    <tbody>
+
+      <!-- MAIN ROW -->
+      <ng-container *ngFor="let emp of filteredEmployees()">
+
+        <tr>
+          <td>{{ emp.name }}</td>
+          <td>{{ emp.email }}</td>
+          <td>{{ getMonthName(emp.month) }}</td>
+          <td>{{ emp.year }}</td>
+
+          <!-- Department -->
+          <td>
+            <span *ngIf="editingEmployee !== emp">
+              {{ emp.department }}
+            </span>
+
+            <select
+              *ngIf="editingEmployee === emp"
+              [(ngModel)]="editModel.department">
+              <option *ngFor="let d of departments" [value]="d">
+                {{ d }}
+              </option>
+            </select>
+          </td>
+
+          <!-- Working Days -->
+          <td>
+            <span *ngIf="editingEmployee !== emp">
+              {{ emp.workedDays }} / {{ emp.totalWorkingDays }}
+              <small>({{ emp.totalDays }} days)</small>
+            </span>
+
+            <input
+              *ngIf="editingEmployee === emp"
+              type="number"
+              [(ngModel)]="editModel.workingDays"
+              [min]="1"
+              [max]="emp.totalWorkingDays">
+          </td>
+
+          <!-- Availability -->
+          <td>{{ availabilityPercent(emp) }}%</td>
+
+          <!-- ACTIONS -->
+          <td class="actions-cell">
+
+            <!-- View Weeks -->
+            <button
+              type="button"
+              class="btn view"
+              (click)="toggleWeeks(emp)">
+              {{ expandedEmployee === emp ? 'Hide Weeks' : 'View Weeks' }}
+            </button>
+
+            <!-- Edit -->
+            <button
+              *ngIf="editingEmployee !== emp"
+              class="btn edit"
+              (click)="editEmployee(emp)">
+              Edit
+            </button>
+
+            <!-- Save -->
+            <button
+              *ngIf="editingEmployee === emp"
+              class="btn save"
+              (click)="saveEmployee()">
+              Save
+            </button>
+
+            <!-- Cancel -->
+            <button
+              *ngIf="editingEmployee === emp"
+              class="btn cancel"
+              (click)="cancelEdit()">
+              Cancel
+            </button>
+
+            <!-- Delete -->
+            <button
+              class="btn delete"
+              [disabled]="editingEmployee === emp"
+              (click)="deleteEmployee(emp)">
+              Delete
+            </button>
+
+          </td>
+        </tr>
+
+        <!-- EXPANDED WEEK ROW -->
+        <tr *ngIf="expandedEmployee === emp">
+          <td colspan="8">
+
+            <table class="week-table">
+              <thead>
+                <tr>
+                  <th>Week</th>
+                  <th>Date Range</th>
+                  <th>Total Working Days</th>
+                  <th>Worked Days</th>
+                  <th>Availability %</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                <tr *ngFor="let w of weeklyData">
+                  <td>Week {{ w.weekNumber }}</td>
+                  <td>{{ w.start }} – {{ w.end }}</td>
+                  <td>{{ w.totalWorkingDays }}</td>
+                  <td>{{ w.workedDays }}</td>
+                  <td>{{ w.availability }}%</td>
+                </tr>
+
+                <tr *ngIf="weeklyData.length === 0">
+                  <td colspan="5" style="text-align:center">
+                    No weekly data available
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+
+          </td>
+        </tr>
+
+      </ng-container>
+
+    </tbody>
+  </table>
+
+  <!-- LOGOUT -->
+  <button class="logout-btn" (click)="logout()">Logout</button>
+
+</div>
